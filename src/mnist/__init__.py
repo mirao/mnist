@@ -1,4 +1,13 @@
+import os
 from pathlib import Path
+
+# Kde se bude počítat: "cpu" = procesor.
+# Pro přepnutí na grafickou kartu NVIDIA stačí přepsat na "cuda", nic dalšího se měnit nemusí.
+DEVICE = "cpu"
+if DEVICE == "cpu":
+    # Skryje grafickou kartu před PyTorchem. Bez toho si na ní optimizer otevře spojení, i když se počítá
+    # na procesoru. Musí to být před "import torch", později už by to nemuselo zabrat.
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 import torch
 from PIL import Image, ImageOps, ImageStat
@@ -56,9 +65,7 @@ def main() -> None:
 
     show(x)
 
-    # Kde se bude počítat: "cpu" = procesor.
-    # Pro přepnutí na grafickou kartu NVIDIA stačí přepsat na "cuda", nic dalšího se měnit nemusí.
-    device = "cpu"
+    device = DEVICE  # kde se počítá, nastavuje se na začátku souboru
 
     # --- MODEL ---
     # Síť je řada vrstev, výstup jedné je vstupem další. Na začátku má náhodné váhy, takže jen hádá.
