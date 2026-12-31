@@ -10,7 +10,7 @@ Cíl: pochopit základy deep learningu (trénink a inference) na rozpoznávání
 
 ## Technika
 - Projekt spravuje `uv` (`uv add torch torchvision`, `uv run mnist`), Python 3.14. Kód je v `src/mnist/__init__.py`.
-- Trénuj jen na CPU, ne na CUDA: počítač občas zamrzá s NVIDIA GPU.
+- Počítat se dá na CPU i na grafické kartě (RTX 4060), obojí je v pořádku. Přepínač `DEVICE` je na začátku `src/mnist/__init__.py`, výchozí je `cpu`.
 - Model: Flatten → Linear(784, 128) → ReLU → Linear(128, 10), Adam, CrossEntropyLoss, 5 epoch. Očekávaná přesnost je asi 97–98 %.
 
 ## Pokusy, až to poběží
