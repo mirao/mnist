@@ -41,11 +41,21 @@ def load_own_digit(path: Path) -> torch.Tensor:
     pixels = nn.functional.max_pool2d(pixels, (1, 2 * radius + 1), stride=1, padding=(0, radius))
     image = transforms.functional.to_pil_image(pixels)
 
-    # Zmenší číslici na 20 pixelů a dá ji doprostřed černého čtverce 28×28, stejně jako to má MNIST
+    # Zmenší číslici na 20 pixelů a dá ji doprostřed černého čtverce 28×28
     image = ImageOps.contain(image, (20, 20), Image.Resampling.BOX)
     image = ImageOps.pad(image, (20, 20))
     image = ImageOps.expand(image, border=4)
-    return transforms.functional.to_tensor(image)  # tensor (1, 28, 28) s čísly 0 až 1
+    digit = transforms.functional.to_tensor(image)  # tensor (1, 28, 28) s čísly 0 až 1
+
+    # MNIST nemá uprostřed okraje číslice, ale její těžiště: průměrnou polohu bílých pixelů.
+    # Třeba sedmička má většinu bílé nahoře, takže se musí posunout dolů, jinak ji síť nepozná.
+    positions = torch.arange(28)  # čísla řádků a sloupců 0 až 27
+    total = digit.sum()  # kolik je v obrázku bílé celkem
+    center_y = (digit[0].sum(dim=1) * positions).sum() / total  # těžiště svisle (číslo řádku)
+    center_x = (digit[0].sum(dim=0) * positions).sum() / total  # těžiště vodorovně (číslo sloupce)
+    # Posune obrázek o celé pixely tak, aby těžiště bylo na pozici 14, tedy uprostřed
+    shift = (round(14 - center_y.item()), round(14 - center_x.item()))
+    return transforms.functional.affine(digit, angle=0, translate=[shift[1], shift[0]], scale=1, shear=[0.0])
 
 
 def main() -> None:
